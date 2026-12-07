@@ -9,7 +9,7 @@
 [![Release](https://img.shields.io/github/v/release/haxvzje/hanu-tkb-extension?label=Release&color=1e66f5)](https://github.com/haxvzje/hanu-tkb-extension/releases/latest)
 [![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-1e66f5?logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/mv3/intro/)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-40a02b)](#kiến-trúc--quyền-riêng-tư)
-[![License: MIT](https://img.shields.io/github/license/haxvzje/hanu-tkb-extension?color=8839ef)](LICENSE)
+[![License: GPL-3.0](https://img.shields.io/github/license/haxvzje/hanu-tkb-extension?color=8839ef)](LICENSE)
 
 <p>
   <a href="README.md"><img src="https://img.shields.io/badge/Ngôn%20ngữ-Tiếng%20Việt-1e66f5?style=for-the-badge" alt="Tiếng Việt" /></a>
@@ -135,4 +135,4 @@ Nếu thấy extension hữu ích cho mùa đăng ký tín chỉ, đừng ngại
 
 ## Giấy phép
 
-Phát hành theo giấy phép **MIT License** — xem chi tiết tại [LICENSE](LICENSE).
+Phát hành theo giấy phép **GNU GPL v3.0** — xem chi tiết tại [LICENSE](LICENSE).
