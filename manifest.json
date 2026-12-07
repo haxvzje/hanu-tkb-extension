@@ -4,13 +4,19 @@
   "version": "1.0.0",
   "description": "Xem trước thời khoá biểu khi chọn môn học trên cổng đào tạo HANU. Made with love by Dai Phong!",
   "permissions": ["storage"],
-  "host_permissions": ["*://qldt.hanu.edu.vn/*"],
+  "host_permissions": [
+    "*://dangkyhocphan.hanu.edu.vn/*",
+    "*://qldt.hanu.edu.vn/*"
+  ],
   "background": {
     "service_worker": "background.js"
   },
   "content_scripts": [
     {
-      "matches": ["*://qldt.hanu.edu.vn/*"],
+      "matches": [
+        "*://dangkyhocphan.hanu.edu.vn/*",
+        "*://qldt.hanu.edu.vn/*"
+      ],
       "js": ["content.js"],
       "run_at": "document_idle"
     }
