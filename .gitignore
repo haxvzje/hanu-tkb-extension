@@ -1,0 +1,43 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Chrome Extension packaging & build artifacts
+*.crx
+*.pem
+*.zip
+*.xpi
+dist/
+build/
+release/
+web-ext-artifacts/
+
+# Raw design assets
+icon.png
+*.psd
+*.fig
+*.sketch
+
+# Editors & IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+Thumbs.db
+
+# Local tooling, workspace docs & private scripts
+AGENTS.md
+CLAUDE.md
+.claude/
+.cursor/
+.gemini/
+.agent/
+.agents/
+docs/
+scripts/
+.github/workflows/docs-check.yml
