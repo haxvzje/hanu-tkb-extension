@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "HANU TKB Preview",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Xem trước thời khoá biểu khi chọn môn học trên cổng đào tạo HANU. Made with love by Dai Phong!",
   "permissions": ["storage"],
   "host_permissions": [
