@@ -4,59 +4,128 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HANU TKB Preview</title>
+  <link rel="icon" type="image/png" href="../icons/icon48.png">
+  <link rel="stylesheet" href="vendor/fontawesome/css/fontawesome.min.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/solid.min.css">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <div id="app">
     <div id="header">
-      <h1>Thời khoá biểu dự kiến</h1>
+      <h1><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Thời khoá biểu dự kiến</h1>
       <span id="total-credits">0 TC</span>
+      <span id="print-week-info" class="print-only"></span>
       <span id="stale-warning" class="hidden"></span>
       <div id="actions">
-        <button id="refresh-btn" title="Làm mới">⟳ Làm mới</button>
-        <button id="clear-btn" title="Xoá tất cả">✕ Xoá tất cả</button>
+        <button id="import-btn" title="Nhập thời khoá biểu từ file JSON"><i class="fa-solid fa-file-import" aria-hidden="true"></i> Nhập TKB</button>
+        <button id="export-btn" title="Xuất thời khoá biểu (PDF hoặc JSON)"><i class="fa-solid fa-file-export" aria-hidden="true"></i> Xuất TKB</button>
+        <button id="refresh-btn" title="Làm mới"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Làm mới</button>
+        <button id="clear-btn" title="Xoá tất cả"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Xoá tất cả</button>
+        <div id="theme-switcher" class="theme-switcher">
+          <button id="theme-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Chế độ giao diện" title="Giao diện: Mặc định theo hệ thống">
+            <i id="theme-btn-icon" class="fa-solid fa-desktop" aria-hidden="true"></i>
+          </button>
+          <div id="theme-menu" class="theme-menu hidden" role="menu" aria-label="Chọn chế độ giao diện">
+            <button type="button" class="theme-option" role="menuitemradio" data-theme-value="light" aria-checked="false">
+              <i class="fa-solid fa-sun theme-option-icon" aria-hidden="true"></i>
+              <span>Light Mode (Latte)</span>
+              <i class="fa-solid fa-check theme-option-check" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="theme-option" role="menuitemradio" data-theme-value="dark" aria-checked="false">
+              <i class="fa-solid fa-moon theme-option-icon" aria-hidden="true"></i>
+              <span>Dark Mode (Mocha)</span>
+              <i class="fa-solid fa-check theme-option-check" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="theme-option" role="menuitemradio" data-theme-value="system" aria-checked="true">
+              <i class="fa-solid fa-desktop theme-option-icon" aria-hidden="true"></i>
+              <span>Mặc định theo hệ thống</span>
+              <i class="fa-solid fa-check theme-option-check" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
       </div>
+      <input type="file" id="import-file-input" accept=".json" class="hidden">
     </div>
-    <div id="week-nav">
-      <button id="prev-week">◀ Tuần trước</button>
-      <span id="week-label"></span>
-      <button id="next-week">Tuần sau ▶</button>
-      <button id="today-week">Hôm nay</button>
-    </div>
-    <div id="grid-container">
-      <div class="table-frame">
-        <table id="schedule-grid">
-          <thead></thead>
-          <tbody></tbody>
-        </table>
+    <div id="print-missing-notice" class="hidden"></div>
+    <div id="main-content">
+      <div id="schedule-pane">
+        <div id="week-nav">
+          <button id="prev-week"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> Tuần trước</button>
+          <span id="week-label"></span>
+          <button id="next-week">Tuần sau <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+          <button id="today-week"><i class="fa-solid fa-calendar-day" aria-hidden="true"></i> Hôm nay</button>
+        </div>
+        <div id="grid-container">
+          <div class="table-frame">
+            <table id="schedule-grid">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
       </div>
-    </div>
-    <div id="course-list-section">
-      <h2 id="course-list-title">Danh sách môn đã chọn (<span id="course-count">0</span>)</h2>
-      <div id="course-list-scroll">
-        <table id="course-list">
-          <thead>
-            <tr>
-              <th style="width:4%">#</th>
-              <th style="width:9%">Mã MH</th>
-              <th style="width:22%">Tên môn học</th>
-              <th style="width:7%">Nhóm</th>
-              <th style="width:5%">Tổ</th>
-              <th style="width:5%">TC</th>
-              <th style="width:40%">Lịch học</th>
-              <th style="width:8%"></th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
+      <aside id="course-list-section">
+        <h2 id="course-list-title"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Danh sách môn đã chọn (<span id="course-count">0</span> Môn) (<span id="course-credits">0</span> Tín chỉ)</h2>
+        <div id="course-list-scroll">
+          <table id="course-list">
+            <thead>
+              <tr>
+                <th style="width:4%">#</th>
+                <th style="width:9%">Mã MH</th>
+                <th style="width:21%">Tên môn học</th>
+                <th style="width:7%">Nhóm</th>
+                <th style="width:5%">Tổ</th>
+                <th style="width:5%">TC</th>
+                <th style="width:12%">GV</th>
+                <th style="width:30%">Lịch học</th>
+                <th style="width:7%"></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </aside>
     </div>
     <div id="empty-state" class="hidden">
-      <div class="empty-icon">📅</div>
+      <div class="empty-icon"><i class="fa-solid fa-calendar-xmark" aria-hidden="true"></i></div>
       <p>Chưa chọn môn học nào.</p>
-      <p class="hint">Vào trang <strong>Đăng ký môn học</strong> trên qldt.hanu.edu.vn<br>và bấm nút <strong>Chọn</strong> cạnh mỗi môn.</p>
+      <p class="hint">Vào trang <strong>Đăng ký môn học</strong> trên dangkyhocphan.hanu.edu.vn<br>và bấm nút <strong>Chọn</strong> ở cột <strong>TKB</strong> cạnh mỗi môn.</p>
+    </div>
+    <footer id="print-footer" class="print-only">
+      <span class="watermark-brand"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> <strong>HANU TKB Preview</strong> — Chrome Extension xem trước thời khoá biểu ĐH Hà Nội</span>
+      <span id="print-footer-meta"></span>
+    </footer>
+  </div>
+
+  <div id="export-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="export-modal-title"><i class="fa-solid fa-file-export" aria-hidden="true"></i> Xuất thời khoá biểu</h2>
+        <button id="export-modal-close" class="modal-close" type="button" title="Đóng" aria-label="Đóng"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-intro">Chọn định dạng bạn muốn xuất:</p>
+        <div class="export-options">
+          <button id="export-choose-pdf" class="export-option" type="button">
+            <div class="export-option-head">
+              <span class="export-option-badge pdf"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> PDF</span>
+              <strong>Bản xem &amp; in thời khoá biểu</strong>
+            </div>
+            <p class="export-option-desc">Xuất ra file PDF khổ ngang gồm lưới lịch tuần đầy đủ môn nhất và bảng tổng hợp tín chỉ. Tiện để lưu máy xem nhanh, in ra giấy hoặc gửi bạn bè, cố vấn học tập xem chung.</p>
+          </button>
+          <button id="export-choose-json" class="export-option" type="button">
+            <div class="export-option-head">
+              <span class="export-option-badge json"><i class="fa-solid fa-file-code" aria-hidden="true"></i> JSON</span>
+              <strong>File dữ liệu sao lưu &amp; chia sẻ</strong>
+            </div>
+            <p class="export-option-desc">Lưu nguyên danh sách môn đã chọn thành file <code>.json</code>. Dùng để sao lưu phương án xếp lịch, chuyển sang máy khác hoặc gửi cho bạn cùng lớp bấm <strong>Nhập TKB</strong> là mở lên chỉnh tiếp ngay.</p>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
+  <div id="toast" class="hidden" role="status" aria-live="polite"></div>
+  <div id="course-tooltip" role="tooltip" aria-hidden="true"></div>
   <script src="popup.js"></script>
 </body>
 </html>
