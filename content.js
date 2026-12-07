@@ -418,6 +418,7 @@ async function loadFromStorage() {
   updateBadge(selectedCourses.size);
 }
 
+// init func
 function init() {
   loadFromStorage().then(() => {
     reconcilePage();
