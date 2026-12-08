@@ -33,6 +33,8 @@ Planning a semester schedule on the university registration portal usually means
 ## Key Features
 
 - **Native Portal Integration** — Injects independent `Chọn` / `Bỏ` buttons into the available courses table on both `dangkyhocphan.hanu.edu.vn` (Mantine UI) and legacy `qldt.hanu.edu.vn`, keeping your selection intact across pagination and filters.
+- **Selected-Course Filter for Registration Rush** — Toggle **Filter Selected Courses** from the popup to display only the exact `Course Code + Group + Section` rows from your draft plan via non-destructive CSS hiding (zero interference with official checkboxes), paired with a floating status/warning HUD bar and 1-click disable with no page reload.
+- **Unified Extension Popup** — Check selected courses, total credits, and conflict status at a glance, toggle course filtering, switch synced Catppuccin themes, and open or focus the full-tab Preview page in one click.
 - **7-Day × 14-Period Timetable Grid** — Displays HANU period timestamps, visually distinguishes **Theory** (blue accent) and **Practice** (red accent) sessions, and shows rich hover tooltips with instructor codes, class groups, and date ranges.
 - **Instant Conflict Detection** — Warns you immediately if a newly selected course overlaps an existing session on the same day, period range, and active date range, while highlighting conflicting cells and listing them in a summary bar on the timetable tab.
 - **Real-Time Sync & Persistence** — Powered by `chrome.storage.local`, updates made on the portal appear instantly in the timetable tab and persist across browser restarts.
@@ -103,27 +105,34 @@ Open `chrome://extensions` → enable **Developer mode** → click **Load unpack
 2. In the available courses table, click **Chọn** in the leftmost **TKB** column to add a class to your draft schedule.
    - Any time overlap triggers a confirmation prompt detailing the conflicting course and periods.
    - The extension toolbar badge keeps a live count of selected courses.
-3. Click the **HANU TKB Preview** icon in your toolbar to open the full-tab timetable view:
-   - Hover over any course card for group, instructor, and date details.
-   - Click **Xuất TKB** to save a landscape **PDF** or export a **JSON** backup.
-   - Click **Nhập TKB** to restore or import a shared `.json` timetable.
+3. Click the **HANU TKB Preview** icon in your toolbar to open the **Quick Control Popup**:
+   - View your course count, total credits, conflict status, and switch between synced **Light / Dark / System** themes.
+   - Click **Mở trang Preview TKB** to open (or focus) the full-tab timetable view, inspect hover tooltips, **Export** (PDF or JSON), or **Import** a shared `.json` timetable.
+   - When official registration opens, toggle **Lọc môn đã chọn** to show only the exact classes (**Course Code + Group + Section**) in your plan. If a planned group fills up or sits on another page, copy the course code or click **Tắt lọc** on the floating bottom-right HUD bar to restore the entire table instantly without reloading.
 
 ## Architecture & Privacy
 
 - **100% Local & Private:** No external backend, no telemetry, and no network requests. Selected courses and theme preferences live solely in `chrome.storage.local`.
 - **Minimal Permissions:** Requests only `storage` and `host_permissions` strictly scoped to HANU's official portals (`dangkyhocphan.hanu.edu.vn` and `qldt.hanu.edu.vn`).
-- **Self-Contained Assets:** Font Awesome 7 icons are bundled locally under `popup/vendor/` for reliable offline rendering and PDF printing.
+- **Self-Contained Assets:** Font Awesome 7 icons are bundled locally under `shared/vendor/` for reliable offline rendering and PDF printing.
 
 ```text
 hanu-tkb-extension/
 ├── manifest.json          # Chrome Manifest V3 configuration
-├── background.js          # Service Worker: badge updates & full-tab launcher
-├── content.js             # Portal injection, DOM parser & conflict detector
-├── popup/
-│   ├── popup.html         # Full-tab timetable UI
-│   ├── popup.js           # 7×14 grid, week filter, PDF/JSON export-import, tooltips
-│   ├── popup.css          # Catppuccin Latte/Mocha, responsive & print styles
+├── background.js          # Service Worker: badge updates & filter indicator
+├── content.js             # Portal injection, DOM parser, conflict detector & course filter
+├── shared/
+│   ├── theme.css          # Catppuccin Latte/Mocha tokens & theme switcher styles
+│   ├── theme.js           # Synced theme manager for Popup & Preview
 │   └── vendor/            # Bundled offline Font Awesome 7 assets
+├── popup/
+│   ├── popup.html         # Compact action popup UI
+│   ├── popup.js           # Quick stats, Preview launcher & course filter toggle
+│   └── popup.css          # Popup styles extending shared/theme.css
+├── preview/
+│   ├── preview.html       # Full-tab timetable preview UI
+│   ├── preview.js         # 7×14 grid, week filter, PDF/JSON export-import, tooltips
+│   └── preview.css        # Responsive & print styles for Preview page
 └── icons/                 # Extension icons (16, 48, 128px)
 ```
 
