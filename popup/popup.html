@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HANU TKB Preview</title>
+  <link rel="stylesheet" href="../shared/vendor/fontawesome/css/fontawesome.min.css">
+  <link rel="stylesheet" href="../shared/vendor/fontawesome/css/solid.min.css">
+  <link rel="stylesheet" href="../shared/theme.css">
+  <link rel="stylesheet" href="popup.css">
+  <script src="../shared/theme.js"></script>
+</head>
+<body>
+  <div id="popup-app">
+    <header id="popup-header">
+      <div class="brand">
+        <img class="brand-logo" src="../icons/icon48.png" alt="HANU TKB Preview" width="28" height="28">
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1>HANU TKB Preview</h1>
+            <span id="ext-version" class="version-pill">v2.1.0</span>
+          </div>
+          <p class="brand-sub">Xem trước &amp; lọc môn ĐKMH HANU</p>
+        </div>
+      </div>
+
+      <div id="theme-switcher" class="theme-switcher">
+        <button id="theme-btn" class="theme-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Chế độ giao diện" title="Giao diện: Mặc định theo hệ thống">
+          <i id="theme-btn-icon" class="fa-solid fa-desktop" aria-hidden="true"></i>
+        </button>
+        <div id="theme-menu" class="theme-menu hidden" role="menu" aria-label="Chọn chế độ giao diện">
+          <button type="button" class="theme-option" role="menuitemradio" data-theme-value="light" aria-checked="false">
+            <i class="fa-solid fa-sun theme-option-icon" aria-hidden="true"></i>
+            <span>Light Mode (Latte)</span>
+            <i class="fa-solid fa-check theme-option-check" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="theme-option" role="menuitemradio" data-theme-value="dark" aria-checked="false">
+            <i class="fa-solid fa-moon theme-option-icon" aria-hidden="true"></i>
+            <span>Dark Mode (Mocha)</span>
+            <i class="fa-solid fa-check theme-option-check" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="theme-option" role="menuitemradio" data-theme-value="system" aria-checked="true">
+            <i class="fa-solid fa-desktop theme-option-icon" aria-hidden="true"></i>
+            <span>Mặc định theo hệ thống</span>
+            <i class="fa-solid fa-check theme-option-check" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="popup-body">
+      <section class="stats-strip" aria-label="Tóm tắt kế hoạch học phần">
+        <div class="stat-tile">
+          <span class="stat-label">Môn dự kiến</span>
+          <strong id="stat-courses" class="stat-value">0</strong>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Tín chỉ</span>
+          <strong id="stat-credits" class="stat-value">0 TC</strong>
+        </div>
+        <div class="stat-tile stat-tile-status">
+          <span class="stat-label">Trạng thái</span>
+          <span id="stat-conflict" class="status-pill neutral">Trống</span>
+        </div>
+      </section>
+
+      <button id="open-preview-btn" class="primary-cta" type="button">
+        <span class="cta-left">
+          <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
+          <span>Mở trang Preview TKB</span>
+        </span>
+        <i class="fa-solid fa-arrow-up-right-from-square cta-arrow" aria-hidden="true"></i>
+      </button>
+
+      <section id="filter-card" class="control-card" aria-label="Lọc môn đã chọn">
+        <div class="control-head">
+          <div class="control-title-wrap">
+            <div class="control-title">
+              <i class="fa-solid fa-filter" aria-hidden="true"></i>
+              <span>Lọc môn đã chọn</span>
+              <span id="filter-badge" class="mini-badge hidden">ĐANG BẬT</span>
+            </div>
+            <p class="control-desc">
+              Chỉ hiện đúng <strong>Mã MH, Nhóm &amp; Tổ</strong> trong kế hoạch Preview. Nếu nhóm đã đầy hoặc cần tìm lớp khác, tắt lọc để hiện lại toàn bộ bảng.
+            </p>
+          </div>
+          <button id="filter-toggle" class="switch" type="button" role="switch" aria-checked="false" aria-label="Bật hoặc tắt lọc môn đã chọn">
+            <span class="switch-thumb"></span>
+          </button>
+        </div>
+
+        <div id="portal-status" class="portal-status">
+          <div class="portal-status-row">
+            <span id="portal-dot" class="status-dot neutral" aria-hidden="true"></span>
+            <span id="portal-status-text" class="portal-status-text">Đang kiểm tra trang hiện tại...</span>
+            <button id="open-portal-btn" class="link-btn hidden" type="button" title="Mở cổng đăng ký học phần HANU">
+              Mở ĐKMH <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div id="filter-feedback" class="filter-feedback hidden"></div>
+          <div id="missing-list" class="missing-list hidden"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="popup-footer">
+      <span class="copyright">&copy; 2026 Dai Phong</span>
+      <div class="footer-links">
+        <a class="footer-link github-link" href="https://github.com/haxvzje/hanu-tkb-extension" target="_blank" rel="noopener noreferrer" title="Mã nguồn trên GitHub" aria-label="GitHub">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+          </svg>
+        </a>
+        <a class="footer-link coffee-link" href="https://buymeacoffee.com/baziki" target="_blank" rel="noopener noreferrer" title="Ủng hộ tác giả qua Buy Me a Coffee" aria-label="Buy Me a Coffee">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+            <line x1="6" y1="2" x2="6" y2="4"/>
+            <line x1="10" y1="2" x2="10" y2="4"/>
+            <line x1="14" y1="2" x2="14" y2="4"/>
+          </svg>
+          <span>Coffee</span>
+        </a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
