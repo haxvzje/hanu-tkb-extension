@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HANU TKB Preview</title>
   <link rel="icon" type="image/png" href="../icons/icon48.png">
-  <link rel="stylesheet" href="vendor/fontawesome/css/fontawesome.min.css">
-  <link rel="stylesheet" href="vendor/fontawesome/css/solid.min.css">
-  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="../shared/vendor/fontawesome/css/fontawesome.min.css">
+  <link rel="stylesheet" href="../shared/vendor/fontawesome/css/solid.min.css">
+  <link rel="stylesheet" href="../shared/theme.css">
+  <link rel="stylesheet" href="preview.css">
+  <script src="../shared/theme.js"></script>
 </head>
 <body>
   <div id="app">
@@ -22,7 +24,7 @@
         <button id="refresh-btn" title="Làm mới"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Làm mới</button>
         <button id="clear-btn" title="Xoá tất cả"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Xoá tất cả</button>
         <div id="theme-switcher" class="theme-switcher">
-          <button id="theme-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Chế độ giao diện" title="Giao diện: Mặc định theo hệ thống">
+          <button id="theme-btn" class="theme-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Chế độ giao diện" title="Giao diện: Mặc định theo hệ thống">
             <i id="theme-btn-icon" class="fa-solid fa-desktop" aria-hidden="true"></i>
           </button>
           <div id="theme-menu" class="theme-menu hidden" role="menu" aria-label="Chọn chế độ giao diện">
@@ -126,6 +128,6 @@
   </div>
   <div id="toast" class="hidden" role="status" aria-live="polite"></div>
   <div id="course-tooltip" role="tooltip" aria-hidden="true"></div>
-  <script src="popup.js"></script>
+  <script src="preview.js"></script>
 </body>
 </html>

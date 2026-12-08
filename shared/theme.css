@@ -1,0 +1,190 @@
+/* HANU TKB Preview - Shared Theme Tokens & Controls (Catppuccin Latte & Mocha) */
+:root {
+  /* Catppuccin Latte */
+  --primary: #1e66f5;
+  --primary-solid: #1e66f5;
+  --primary-solid-hover: #1755d6;
+  --on-primary-solid: #eff1f5;
+  --primary-light: rgba(30, 102, 245, 0.12);
+  --header-bg: #e6e9ef;
+  --period-bg: #1e66f5;
+  --period-text: #eff1f5;
+  --period-sub: rgba(239, 241, 245, 0.85);
+  --success: #40a02b;
+  --success-light: rgba(64, 160, 43, 0.13);
+  --warning: #df8e1d;
+  --warning-light: rgba(223, 142, 29, 0.15);
+  --warning-text: #8a5609;
+  --coffee: #fe640b;
+  --coffee-light: rgba(254, 100, 11, 0.12);
+  --danger: #d20f39;
+  --danger-light: rgba(210, 15, 57, 0.11);
+  --border: #ccd0da;
+  --btn-border: #bcc0cc;
+  --text: #4c4f69;
+  --text-muted: #6c6f85;
+  --bg: #e6e9ef;
+  --bg-wide: #dce0e8;
+  --surface: #eff1f5;
+  --surface-alt: #e6e9ef;
+  --card-bg: #eff1f5;
+  --surface-subtle: #ccd0da;
+  --surface-thead: #e6e9ef;
+  --surface-hover: #dce0e8;
+  --hover-border: #1e66f5;
+  --code-bg: #ccd0da;
+  --notice-bg: rgba(223, 142, 29, 0.14);
+  --notice-border: #df8e1d;
+  --notice-text: #8a5609;
+  --badge-pdf-bg: #d20f39;
+  --badge-pdf-fg: #eff1f5;
+  --shadow: rgba(76, 79, 105, 0.1);
+}
+
+html[data-theme="dark"] {
+  /* Catppuccin Mocha */
+  color-scheme: dark;
+  --primary: #89b4fa;
+  --primary-solid: #89b4fa;
+  --primary-solid-hover: #b4befe;
+  --on-primary-solid: #11111b;
+  --primary-light: rgba(137, 180, 250, 0.14);
+  --header-bg: #181825;
+  --period-bg: #181825;
+  --period-text: #89b4fa;
+  --period-sub: #a6adc8;
+  --success: #a6e3a1;
+  --success-light: rgba(166, 227, 161, 0.15);
+  --warning: #f9e2af;
+  --warning-light: rgba(249, 226, 175, 0.14);
+  --warning-text: #f9e2af;
+  --coffee: #fab387;
+  --coffee-light: rgba(250, 179, 135, 0.14);
+  --danger: #f38ba8;
+  --danger-light: rgba(243, 139, 168, 0.16);
+  --border: #313244;
+  --btn-border: #45475a;
+  --text: #cdd6f4;
+  --text-muted: #a6adc8;
+  --bg: #181825;
+  --bg-wide: #11111b;
+  --surface: #1e1e2e;
+  --surface-alt: #181825;
+  --card-bg: #1e1e2e;
+  --surface-subtle: #313244;
+  --surface-thead: #181825;
+  --surface-hover: #313244;
+  --hover-border: #89b4fa;
+  --code-bg: #313244;
+  --notice-bg: rgba(249, 226, 175, 0.12);
+  --notice-border: #f9e2af;
+  --notice-text: #f9e2af;
+  --badge-pdf-bg: #f38ba8;
+  --badge-pdf-fg: #11111b;
+  --shadow: rgba(17, 17, 27, 0.45);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.hidden { display: none !important; }
+
+/* Shared Theme Switcher Dropdown */
+.theme-switcher {
+  position: relative;
+  display: inline-flex;
+}
+
+.theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: var(--primary);
+  border: 1px solid var(--btn-border);
+  border-radius: 6px;
+  background: var(--surface);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.theme-btn:hover,
+.theme-btn[aria-expanded="true"] {
+  background: var(--surface-hover);
+  border-color: var(--primary);
+}
+
+.theme-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 150;
+  min-width: max-content;
+  padding: 5px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.theme-menu .theme-option {
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+  height: auto;
+  justify-content: flex-start;
+  gap: 9px;
+  padding: 7px 12px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.theme-menu .theme-option:hover {
+  background: var(--surface-hover);
+}
+
+.theme-menu .theme-option[aria-checked="true"] {
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.theme-option-icon {
+  width: 14px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.theme-option[aria-checked="true"] .theme-option-icon {
+  color: var(--primary);
+}
+
+.theme-option-check {
+  margin-left: auto;
+  font-size: 11px;
+  opacity: 0;
+  color: var(--primary);
+}
+
+.theme-option[aria-checked="true"] .theme-option-check {
+  opacity: 1;
+}

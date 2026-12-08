@@ -24,46 +24,17 @@ const COURSE_COLORS_DARK = [
   '#293a3e','#3f3936','#2a3846','#32344b','#3e2b38',
   '#283546','#3d303c','#3d2d3a','#3d333d'
 ];
-const THEME_STORAGE_KEY = 'themeMode';
-const THEME_LOCAL_KEY = 'hanu-tkb-theme';
-const THEME_META = {
-  light:  { icon: 'fa-sun',     label: 'Light Mode (Latte)' },
-  dark:   { icon: 'fa-moon',    label: 'Dark Mode (Mocha)' },
-  system: { icon: 'fa-desktop', label: 'Mặc định theo hệ thống' },
-};
-
 let courses = [];
 let colorMap = {};
 let weekOffset = 0;
 let userNavigatedWeek = false;
 let printRestore = null;
 let printForceLight = false;
-let themeMode = 'system';
 let toastTimer = null;
 const tooltipDataMap = new WeakMap();
 
-function systemPrefersDark() {
-  return typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-color-scheme: dark)').matches;
-}
-
-function resolveTheme(mode) {
-  if (mode === 'light' || mode === 'dark') return mode;
-  return systemPrefersDark() ? 'dark' : 'light';
-}
-
 function isDarkTheme() {
-  return !printForceLight && resolveTheme(themeMode) === 'dark';
-}
-
-// Apply cached theme immediately to avoid flash before DOMContentLoaded
-try {
-  const cachedTheme = typeof localStorage !== 'undefined' ? localStorage.getItem(THEME_LOCAL_KEY) : null;
-  if (cachedTheme && THEME_META[cachedTheme]) themeMode = cachedTheme;
-} catch {}
-if (typeof document !== 'undefined' && document.documentElement) {
-  document.documentElement.setAttribute('data-theme', resolveTheme(themeMode));
+  return !printForceLight && Boolean(window.HanuTheme && window.HanuTheme.isDarkTheme());
 }
 
 function parseDate(s) { const [d,m,y]=s.split('/').map(Number); return new Date(y<100?2000+y:y,m-1,d); }
@@ -227,7 +198,8 @@ function exportPdf() {
 
   printRestore = { weekOffset, title: document.title };
   printForceLight = true;
-  document.documentElement.setAttribute('data-theme', 'light');
+  if (window.HanuTheme) window.HanuTheme.setForceLight(true);
+  else document.documentElement.setAttribute('data-theme', 'light');
   weekOffset = bestOffset;
   updateUI();
   updatePrintMeta(best.monday, best.coveredCount, best.missingCourses);
@@ -244,7 +216,7 @@ function restoreAfterPrint() {
   const wasForcedLight = printForceLight;
   printForceLight = false;
   if (wasForcedLight) {
-    document.documentElement.setAttribute('data-theme', resolveTheme(themeMode));
+    if (window.HanuTheme) window.HanuTheme.setForceLight(false);
   }
   if (!printRestore) {
     if (wasForcedLight && courses.length) updateUI();
@@ -254,101 +226,6 @@ function restoreAfterPrint() {
   document.title = printRestore.title;
   printRestore = null;
   updateUI();
-}
-
-function closeThemeMenu() {
-  const menu = document.getElementById('theme-menu');
-  const btn = document.getElementById('theme-btn');
-  if (menu) menu.classList.add('hidden');
-  if (btn) btn.setAttribute('aria-expanded', 'false');
-}
-
-function toggleThemeMenu() {
-  const menu = document.getElementById('theme-menu');
-  const btn = document.getElementById('theme-btn');
-  if (!menu || !btn) return;
-  const willOpen = menu.classList.contains('hidden');
-  menu.classList.toggle('hidden', !willOpen);
-  btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-}
-
-function applyTheme(mode, { rerender = true } = {}) {
-  const validMode = THEME_META[mode] ? mode : 'system';
-  themeMode = validMode;
-  const resolved = printForceLight ? 'light' : resolveTheme(validMode);
-  if (document.documentElement) {
-    document.documentElement.setAttribute('data-theme', resolved);
-  }
-
-  const iconEl = document.getElementById('theme-btn-icon');
-  const btnEl = document.getElementById('theme-btn');
-  const meta = THEME_META[validMode];
-  if (iconEl) iconEl.className = `fa-solid ${meta.icon}`;
-  if (btnEl) {
-    btnEl.title = `Giao diện: ${meta.label}`;
-    btnEl.setAttribute('aria-label', `Giao diện: ${meta.label}`);
-  }
-
-  document.querySelectorAll('#theme-menu .theme-option').forEach(opt => {
-    opt.setAttribute('aria-checked', opt.dataset.themeValue === validMode ? 'true' : 'false');
-  });
-
-  if (rerender && courses.length) updateUI();
-}
-
-async function setThemeMode(mode) {
-  const validMode = THEME_META[mode] ? mode : 'system';
-  applyTheme(validMode);
-  try { localStorage.setItem(THEME_LOCAL_KEY, validMode); } catch {}
-  try { await chrome.storage.local.set({ [THEME_STORAGE_KEY]: validMode }); } catch {}
-}
-
-async function initThemeSwitcher() {
-  applyTheme(themeMode, { rerender: false });
-
-  try {
-    const stored = await chrome.storage.local.get([THEME_STORAGE_KEY]);
-    if (stored[THEME_STORAGE_KEY] && THEME_META[stored[THEME_STORAGE_KEY]]) {
-      applyTheme(stored[THEME_STORAGE_KEY], { rerender: false });
-      try { localStorage.setItem(THEME_LOCAL_KEY, stored[THEME_STORAGE_KEY]); } catch {}
-    }
-  } catch {}
-
-  const btn = document.getElementById('theme-btn');
-  const menu = document.getElementById('theme-menu');
-  const switcher = document.getElementById('theme-switcher');
-  if (btn) {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleThemeMenu();
-    });
-  }
-  if (menu) {
-    menu.querySelectorAll('.theme-option').forEach(opt => {
-      opt.addEventListener('click', () => {
-        closeThemeMenu();
-        setThemeMode(opt.dataset.themeValue);
-      });
-    });
-  }
-  document.addEventListener('click', (e) => {
-    if (switcher && !switcher.contains(e.target)) closeThemeMenu();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeThemeMenu();
-  });
-
-  if (typeof window.matchMedia === 'function') {
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const onSystemChange = () => {
-      if (themeMode === 'system') applyTheme('system');
-    };
-    if (typeof mq.addEventListener === 'function') {
-      mq.addEventListener('change', onSystemChange);
-    } else if (typeof mq.addListener === 'function') {
-      mq.addListener(onSystemChange);
-    }
-  }
 }
 
 function showToast(message, isError = false) {
@@ -946,12 +823,16 @@ function renderCourseList() {
 }
 
 async function loadFromStorage() {
-  const d=await chrome.storage.local.get(['selectedCourses','lastUpdated']);
-  if(d.selectedCourses){
-    courses=d.selectedCourses;
-    if (!userNavigatedWeek) weekOffset = getDefaultWeekOffset(courses);
-    console.log('[HANU Tab] Loaded '+courses.length+' courses');
-  }
+  try {
+    if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+      const d = await chrome.storage.local.get(['selectedCourses','lastUpdated']);
+      if (d.selectedCourses) {
+        courses = d.selectedCourses;
+        if (!userNavigatedWeek) weekOffset = getDefaultWeekOffset(courses);
+        console.log('[HANU Tab] Loaded '+courses.length+' courses');
+      }
+    }
+  } catch {}
   updateUI();
 }
 
@@ -993,7 +874,7 @@ async function clearAll() {
   courses=[];
   userNavigatedWeek = false;
   weekOffset = 0;
-  await chrome.storage.local.set({selectedCourses:[],lastUpdated:Date.now()});
+  await chrome.storage.local.set({selectedCourses:[],lastUpdated:Date.now(),filterEnabled:false});
   try{
     const tabs=await chrome.tabs.query({url:PORTAL_URLS});
     for (const tab of tabs) {
@@ -1004,29 +885,29 @@ async function clearAll() {
 }
 
 // Real-time: listen for storage changes from content script / other tabs
-chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== 'local') return;
-  if (changes[THEME_STORAGE_KEY]) {
-    const nextTheme = changes[THEME_STORAGE_KEY].newValue || 'system';
-    if (nextTheme !== themeMode) {
-      applyTheme(nextTheme);
-      try { localStorage.setItem(THEME_LOCAL_KEY, nextTheme); } catch {}
+if (typeof chrome !== 'undefined' && chrome.storage?.onChanged) {
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local' || !changes.selectedCourses) return;
+    courses = changes.selectedCourses.newValue || [];
+    colorMap = {};
+    if (!courses.length) {
+      userNavigatedWeek = false;
+      weekOffset = 0;
+    } else if (!userNavigatedWeek) {
+      weekOffset = getDefaultWeekOffset(courses);
     }
-  }
-  if (!changes.selectedCourses) return;
-  courses = changes.selectedCourses.newValue || [];
-  colorMap = {};
-  if (!courses.length) {
-    userNavigatedWeek = false;
-    weekOffset = 0;
-  } else if (!userNavigatedWeek) {
-    weekOffset = getDefaultWeekOffset(courses);
-  }
-  updateUI();
-});
+    updateUI();
+  });
+}
 
 document.addEventListener('DOMContentLoaded', async () => {
-  await initThemeSwitcher();
+  if (window.HanuTheme) {
+    await window.HanuTheme.initThemeSwitcher({
+      onThemeChange: () => {
+        if (courses.length) updateUI();
+      },
+    });
+  }
   initTooltip();
   renderHeader();
   await loadFromStorage();
@@ -1066,7 +947,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.addEventListener('beforeprint', () => {
     if (!printForceLight) {
       printForceLight = true;
-      document.documentElement.setAttribute('data-theme', 'light');
+      if (window.HanuTheme) window.HanuTheme.setForceLight(true);
+      else document.documentElement.setAttribute('data-theme', 'light');
       if (courses.length) updateUI();
     }
     if (printRestore || !courses.length) return;
